@@ -1506,6 +1506,10 @@ function startSection(idx, resuming) {
 }
 
 function advance(expired) {
+  // A "Continue / Complete this section?" dialog belongs to the section being
+  // left. Left open, its Yes button would advance again and skip the next one.
+  $('confirm-modal').classList.remove('show');
+  $('confirm-yes').onclick = null;
   const sec = cur();
   if (expired && S.integrity.expired.indexOf(sec.id) === -1) S.integrity.expired.push(sec.id);
   S.lockedIdx = S.idx;
@@ -1536,7 +1540,10 @@ function step() {
     clearInterval(ticking); ticking = null;
     if (HARD_LOCK) {
       lockInputs();
-      setTimeout(function(){ advance(true); }, 900);
+      // Only if still on the section that timed out — a click in this pause
+      // may already have moved on.
+      const timedOut = S.idx;
+      setTimeout(function(){ if (S.idx === timedOut) advance(true); }, 900);
     }
   }
 }
